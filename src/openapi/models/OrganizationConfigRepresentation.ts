@@ -55,6 +55,15 @@ export interface OrganizationConfigRepresentation {
      * 
      */
     scimEnabled?: boolean;
+    /**
+     * Whether `PUT /{realm}/users/switch-organization` may return a token
+     * set. When false, every switch returns 204 with no tokens, whatever
+     * the `tokens` query parameter says. This opts the realm into the
+     * behavior that becomes the only one in the Keycloak 27 release.
+     * Leaving the field out of a config update keeps the current value.
+     * 
+     */
+    switchOrganizationTokensEnabled?: boolean;
 }
 
 /**
@@ -82,6 +91,7 @@ export function OrganizationConfigRepresentationFromJSONTyped(json: any, ignoreD
         'defaultSyncMode': json['defaultSyncMode'] == null ? undefined : json['defaultSyncMode'],
         'attributes': json['attributes'] == null ? undefined : json['attributes'],
         'scimEnabled': json['scimEnabled'] == null ? undefined : json['scimEnabled'],
+        'switchOrganizationTokensEnabled': json['switchOrganizationTokensEnabled'] == null ? undefined : json['switchOrganizationTokensEnabled'],
     };
 }
 
@@ -104,6 +114,7 @@ export function OrganizationConfigRepresentationToJSONTyped(value?: Organization
         'defaultSyncMode': value['defaultSyncMode'],
         'attributes': value['attributes'],
         'scimEnabled': value['scimEnabled'],
+        'switchOrganizationTokensEnabled': value['switchOrganizationTokensEnabled'],
     };
 }
 
