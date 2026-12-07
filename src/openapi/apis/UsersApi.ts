@@ -140,6 +140,10 @@ export interface UsersApiSwitchActiveOrganizationRequest {
      * 
      */
     switchOrganizationRepresentation: SwitchOrganizationRepresentation;
+    /**
+     * When false, only switch the active organization and return 204 with no tokens. Defaults to true. Ignored (always 204) when the realm's `switchOrganizationTokensEnabled` setting is false.
+     */
+    tokens?: boolean;
 }
 
 /**
@@ -580,6 +584,10 @@ export class UsersApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['tokens'] != null) {
+            queryParameters['tokens'] = requestParameters['tokens'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
@@ -606,7 +614,7 @@ export class UsersApi extends runtime.BaseAPI {
     }
 
     /**
-     * Switch the active organization context for the authenticated user
+     * Switch the active organization context for the authenticated user. Returning a token set from this endpoint is deprecated: from the Keycloak 27 release it always returns 204, and clients refresh their tokens through the token endpoint to pick up the new active organization. Call it with `tokens=false` to get that behavior now.
      * Switch active organization for authenticated user
      */
     async switchActiveOrganizationRaw(requestParameters: UsersApiSwitchActiveOrganizationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AccessTokenResponse>> {
@@ -617,12 +625,19 @@ export class UsersApi extends runtime.BaseAPI {
     }
 
     /**
-     * Switch the active organization context for the authenticated user
+     * Switch the active organization context for the authenticated user. Returning a token set from this endpoint is deprecated: from the Keycloak 27 release it always returns 204, and clients refresh their tokens through the token endpoint to pick up the new active organization. Call it with `tokens=false` to get that behavior now.
      * Switch active organization for authenticated user
      */
-    async switchActiveOrganization(requestParameters: UsersApiSwitchActiveOrganizationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AccessTokenResponse> {
+    async switchActiveOrganization(requestParameters: UsersApiSwitchActiveOrganizationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AccessTokenResponse | null | undefined > {
         const response = await this.switchActiveOrganizationRaw(requestParameters, initOverrides);
-        return await response.value();
+        switch (response.raw.status) {
+            case 200:
+                return await response.value();
+            case 204:
+                return null;
+            default:
+                return await response.value();
+        }
     }
 
 }
